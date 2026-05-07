@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bewertung abgeben & Gutschrift erhalten | Santen Malereibetrieb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #4667aa;
+    --brand-dark: #344f86;
+    --brand-light: #eaf0fa;
+    --ink: #1a2233;
+    --ink-soft: #4a5568;
+    --ink-muted: #8a93a3;
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --border: #e5e8ef;
+    --success: #2d8a5f;
+    --warning: #c97a1f;
+    --error: #c8352d;
+    --shadow-sm: 0 1px 2px rgba(26, 34, 51, 0.04), 0 1px 3px rgba(26, 34, 51, 0.06);
+    --shadow-md: 0 4px 12px rgba(26, 34, 51, 0.06), 0 2px 4px rgba(26, 34, 51, 0.04);
+    --shadow-lg: 0 20px 40px -12px rgba(70, 103, 170, 0.18), 0 8px 16px -8px rgba(26, 34, 51, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    font-family: 'Manrope', -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(70, 103, 170, 0.08), transparent 70%),
+      var(--bg);
+    padding: 32px 20px 60px;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 18px;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(45, 138, 95, 0.2);
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(28px, 5vw, 38px);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--brand);
+    font-weight: 500;
+  }
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* Stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .step-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .step-dot .num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+  .step-dot.active { color: var(--ink); }
+  .step-dot.active .num {
+    background: var(--brand);
+    color: white;
+    border-color: var(--brand);
+  }
+  .step-dot.done .num {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+  }
+  .step-dot.done .num::after { content: '✓'; }
+  .step-dot.done .num span { display: none; }
+  .step-line {
+    width: 32px;
+    height: 1.5px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--success); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Reward callout */
+  .reward {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, var(--brand-light) 0%, #f1f6fc 100%);
+    border: 1px solid #d6e2f3;
+    border-radius: 12px;
+    margin-bottom: 28px;
+  }
+  .reward-icon {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    background: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .reward-text strong {
+    display: block;
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .reward-text span {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+
+  /* Form */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .step-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .step-desc {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    margin-bottom: 24px;
+  }
+
+  .field { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  label .req { color: var(--brand); }
+  .hint {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(70, 103, 170, 0.15);
+  }
+  textarea {
+    min-height: 110px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  /* Star rating */
+  .rating {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .star {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #d8dde6;
+    transition: transform 0.15s, color 0.15s;
+  }
+  .star svg { width: 38px; height: 38px; display: block; }
+  .star:hover { transform: scale(1.08); }
+  .star.filled { color: #f5b301; }
+
+  /* Honest review notice */
+  .honest-notice {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fdf8ee;
+    border: 1px solid #f0e3c1;
+    border-radius: 10px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #7a5a18;
+    line-height: 1.5;
+  }
+  .honest-notice::before {
+    content: 'ℹ';
+    flex-shrink: 0;
+    width: 20px; height: 20px;
+    background: #e9b53a;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Checkbox */
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 10px 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .check input { margin-top: 3px; accent-color: var(--brand); }
+  .check a { color: var(--brand); text-decoration: underline; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: white;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover { background: var(--brand-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-primary:disabled { background: #c5cdd9; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink-soft);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--ink-muted); color: var(--ink); }
+  .btn-google {
+    background: var(--ink);
+    color: white;
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 15.5px;
+  }
+  .btn-google:hover { background: #000; transform: translateY(-1px); }
+
+  /* Summary box */
+  .summary {
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 22px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 14px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { color: var(--ink-muted); }
+  .summary-row .value { color: var(--ink); font-weight: 500; max-width: 60%; text-align: right; }
+
+  /* Success state */
+  .success-state {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #34a574, #2d8a5f);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 36px;
+    box-shadow: 0 12px 28px -8px rgba(45, 138, 95, 0.5);
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+  .success-state h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .success-state p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+
+  /* Error message */
+  .error-msg {
+    color: var(--error);
+    font-size: 13px;
+    margin-top: 5px;
+    display: none;
+  }
+  .field.error input,
+  .field.error textarea { border-color: var(--error); }
+  .field.error .error-msg { display: block; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .footer a { color: var(--ink-soft); }
+
+  @media (max-width: 540px) {
+    body { padding: 20px 14px 40px; }
+    .card { padding: 24px 20px; }
+    .reward { padding: 14px; }
+    .star svg { width: 34px; height: 34px; }
+    .step-line { width: 18px; }
+    .step-dot span:not(.num) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="badge">Santen Malereibetrieb · Kundenfeedback</div>
+    <h1>Ihre Meinung ist uns <em>15 € wert</em></h1>
+    <p class="subtitle">Teilen Sie Ihre Erfahrung mit uns – als Dankeschön überweisen wir Ihnen <strong>15 € Gutschrift</strong> auf Ihr Konto.</p>
+  </header>
+
+  <!-- Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="step-dot active" data-step="1"><span class="num"><span>1</span></span><span>Projekt</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot" data-step="2"><span class="num"><span>2</span></span><span>Bewertung</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot" data-step="3"><span class="num"><span>3</span></span><span>Gutschrift</span></div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card">
+
+    <!-- Reward Callout -->
+    <div class="reward">
+      <div class="reward-icon">💶</div>
+      <div class="reward-text">
+        <strong>15 € Gutschrift nach Bewertung</strong>
+        <span>Direkt auf Ihr Konto – innerhalb von 5 Werktagen.</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Projekt-Verifizierung -->
+    <section class="step active" id="step1">
+      <h2 class="step-title">Schritt 1 · Ihr Projekt</h2>
+      <p class="step-desc">Damit wir Sie als Kunde verifizieren können, benötigen wir Ihre Rechnungsnummer.</p>
+
+      <div class="field">
+        <label for="invoice">Rechnungsnummer <span class="req">*</span></label>
+        <input type="text" id="invoice" placeholder="z. B. 2024-0481" autocomplete="off">
+        <div class="hint">Sie finden diese oben rechts auf Ihrer Rechnung von Santen Malereibetrieb.</div>
+        <div class="error-msg">Bitte geben Sie Ihre Rechnungsnummer ein.</div>
+      </div>
+
+      <div class="field">
+        <label for="customerName">Ihr Name <span class="req">*</span></label>
+        <input type="text" id="customerName" placeholder="Vor- und Nachname" autocomplete="name">
+        <div class="error-msg">Bitte geben Sie Ihren Namen ein.</div>
+      </div>
+
+      <div class="field">
+        <label for="email">E-Mail-Adresse <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="ihre@email.de" autocomplete="email">
+        <div class="hint">Für Rückfragen und Bestätigung der Auszahlung.</div>
+        <div class="error-msg">Bitte geben Sie eine gültige E-Mail ein.</div>
+      </div>
+
+      <div class="field">
+        <label for="project">Kurze Projektbeschreibung <span class="req">*</span></label>
+        <textarea id="project" placeholder="Was haben wir für Sie umgesetzt? z. B. Fassade gestrichen, Wohnzimmer tapeziert, Boden verlegt..."></textarea>
+        <div class="hint">2–3 Sätze reichen. Hilft uns, Ihre Rechnung schnell zuzuordnen.</div>
+        <div class="error-msg">Bitte beschreiben Sie kurz Ihr Projekt.</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goToStep(2)">Weiter zur Bewertung →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Bewertung -->
+    <section class="step" id="step2">
+      <h2 class="step-title">Schritt 2 · Ihre Bewertung</h2>
+      <p class="step-desc">Wie zufrieden waren Sie mit unserer Arbeit?</p>
+
+      <div class="field">
+        <label>Ihre Sterne-Bewertung <span class="req">*</span></label>
+        <div class="rating" id="rating" role="radiogroup" aria-label="Sterne-Bewertung">
+          <button type="button" class="star" data-value="1" aria-label="1 Stern">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+          <button type="button" class="star" data-value="2" aria-label="2 Sterne">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+          <button type="button" class="star" data-value="3" aria-label="3 Sterne">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+          <button type="button" class="star" data-value="4" aria-label="4 Sterne">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+          <button type="button" class="star" data-value="5" aria-label="5 Sterne">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+        </div>
+        <div class="error-msg" id="ratingError">Bitte wählen Sie eine Bewertung.</div>
+      </div>
+
+      <div class="field">
+        <label for="reviewText">Ihre Bewertung in Worten <span class="req">*</span></label>
+        <textarea id="reviewText" placeholder="Was hat Ihnen besonders gefallen? Was können wir verbessern? Eine ehrliche Rückmeldung hilft uns am meisten."></textarea>
+        <div class="hint">Mindestens 30 Zeichen. Diesen Text können Sie gleich auch bei Google posten.</div>
+        <div class="error-msg">Bitte schreiben Sie mindestens 30 Zeichen.</div>
+      </div>
+
+      <div class="honest-notice">
+        <div>
+          <strong>Wichtig:</strong> Wir bezahlen Sie für Ihre <em>ehrliche</em> Rückmeldung – nicht für eine positive Bewertung. Auch bei kritischem Feedback erhalten Sie die Gutschrift.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goToStep(1)">← Zurück</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Gutschrift / Auszahlung -->
+    <section class="step" id="step3">
+      <h2 class="step-title">Schritt 3 · Ihre Gutschrift</h2>
+      <p class="step-desc">Wohin sollen wir die 15 € überweisen?</p>
+
+      <div class="field">
+        <label for="iban">IBAN <span class="req">*</span></label>
+        <input type="text" id="iban" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off">
+        <div class="hint">Wir verwenden Ihre IBAN ausschließlich zur Auszahlung der Gutschrift.</div>
+        <div class="error-msg">Bitte geben Sie eine gültige deutsche IBAN ein.</div>
+      </div>
+
+      <div class="field">
+        <label for="accountHolder">Kontoinhaber <span class="req">*</span></label>
+        <input type="text" id="accountHolder" placeholder="Vor- und Nachname des Kontoinhabers">
+        <div class="error-msg">Bitte geben Sie den Kontoinhaber ein.</div>
+      </div>
+
+      <div class="summary" id="summary">
+        <div class="summary-row"><span class="label">Rechnung</span><span class="value" id="sumInvoice">–</span></div>
+        <div class="summary-row"><span class="label">Bewertung</span><span class="value" id="sumStars">–</span></div>
+        <div class="summary-row"><span class="label">Gutschrift</span><span class="value" style="color: var(--success); font-weight: 700;">15,00 €</span></div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="consent">
+        <span>Ich bestätige, dass ich Kunde bei Santen Malereibetrieb war und meine Bewertung der Wahrheit entspricht. Die <a href="#" target="_blank">Datenschutzerklärung</a> habe ich gelesen.</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goToStep(2)">← Zurück</button>
+        <button class="btn btn-primary" id="submitBtn" onclick="submitForm()" disabled>Bewertung absenden</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Erfolg + Google Redirect -->
+    <section class="step" id="step4">
+      <div class="success-state">
+        <div class="success-icon">✓</div>
+        <h2>Vielen Dank für Ihre Bewertung!</h2>
+        <p>Wir prüfen Ihre Angaben und überweisen die <strong>15 € Gutschrift</strong> innerhalb von 5 Werktagen auf Ihr Konto. Eine Bestätigung erhalten Sie per E-Mail.</p>
+
+        <div class="reward" style="margin: 24px 0; text-align: left;">
+          <div class="reward-icon">⭐</div>
+          <div class="reward-text">
+            <strong>Helfen Sie uns weiter</strong>
+            <span>Posten Sie Ihre Bewertung jetzt auch bei Google – ein Klick genügt.</span>
+          </div>
+        </div>
+
+        <button class="btn btn-google" onclick="goToGoogle()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Jetzt bei Google bewerten
+        </button>
+        <p style="font-size: 12.5px; margin-top: 14px; color: var(--ink-muted);">Ihre Bewertung wird in die Zwischenablage kopiert – einfach bei Google einfügen.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="footer">
+    Santen Malereibetrieb UG · Hauptstr. 46, 27711 Osterholz-Scharmbeck<br>
+    <a href="tel:+4947918125542">04791 8125542</a> · <a href="#">Impressum</a> · <a href="#">Datenschutz</a>
+  </footer>
+
+</div>
+
+<script>
+  // ====== STATE ======
+  const state = {
+    currentStep: 1,
+    rating: 0,
+    data: {}
+  };
+
+  // GOOGLE REVIEW URL — hier die echte Google Review URL des Kunden eintragen!
+  // Format: https://search.google.com/local/writereview?placeid=PLACE_ID
+  // PlaceID findest du via: https://developers.google.com/maps/documentation/places/web-service/place-id
+  const GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=PLACE_ID_HIER_EINTRAGEN';
+
+  // ====== STEP NAVIGATION ======
+  function goToStep(n) {
+    if (n > state.currentStep && !validateStep(state.currentStep)) return;
+
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    state.currentStep = n;
+    updateStepper(n);
+
+    if (n === 3) updateSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateStepper(active) {
+    document.querySelectorAll('.step-dot').forEach((dot, i) => {
+      const stepNum = i + 1;
+      dot.classList.remove('active', 'done');
+      if (stepNum < active) dot.classList.add('done');
+      else if (stepNum === active) dot.classList.add('active');
+    });
+    document.querySelectorAll('.step-line').forEach((line, i) => {
+      line.classList.toggle('done', i + 1 < active);
+    });
+  }
+
+  // ====== VALIDATION ======
+  function validateStep(step) {
+    let valid = true;
+    document.querySelectorAll('#step' + step + ' .field').forEach(f => f.classList.remove('error'));
+
+    if (step === 1) {
+      const invoice = document.getElementById('invoice').value.trim();
+      const name = document.getElementById('customerName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const project = document.getElementById('project').value.trim();
+
+      if (!invoice) { fieldError('invoice'); valid = false; }
+      if (!name) { fieldError('customerName'); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldError('email'); valid = false; }
+      if (!project || project.length < 10) { fieldError('project'); valid = false; }
+
+      if (valid) {
+        state.data.invoice = invoice;
+        state.data.name = name;
+        state.data.email = email;
+        state.data.project = project;
+      }
+    }
+
+    if (step === 2) {
+      const reviewText = document.getElementById('reviewText').value.trim();
+      if (state.rating === 0) {
+        document.getElementById('ratingError').style.display = 'block';
+        valid = false;
+      } else {
+        document.getElementById('ratingError').style.display = 'none';
+      }
+      if (reviewText.length < 30) { fieldError('reviewText'); valid = false; }
+
+      if (valid) {
+        state.data.rating = state.rating;
+        state.data.reviewText = reviewText;
+      }
+    }
+
+    if (step === 3) {
+      const iban = document.getElementById('iban').value.replace(/\s/g, '').toUpperCase();
+      const holder = document.getElementById('accountHolder').value.trim();
+      const consent = document.getElementById('consent').checked;
+
+      if (!isValidIBAN(iban)) { fieldError('iban'); valid = false; }
+      if (!holder) { fieldError('accountHolder'); valid = false; }
+      if (!consent) valid = false;
+
+      if (valid) {
+        state.data.iban = iban;
+        state.data.accountHolder = holder;
+      }
+    }
+
+    return valid;
+  }
+
+  function fieldError(id) {
+    document.getElementById(id).closest('.field').classList.add('error');
+  }
+
+  function isValidIBAN(iban) {
+    // Vereinfachte deutsche IBAN-Prüfung (DE + 20 Ziffern)
+    return /^DE\d{20}$/.test(iban);
+  }
+
+  // ====== STAR RATING ======
+  document.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', () => {
+      const value = parseInt(star.dataset.value);
+      state.rating = value;
+      document.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.toggle('filled', i < value);
+      });
+      document.getElementById('ratingError').style.display = 'none';
+    });
+  });
+
+  // ====== SUMMARY ======
+  function updateSummary() {
+    document.getElementById('sumInvoice').textContent = state.data.invoice || '–';
+    document.getElementById('sumStars').textContent = '★'.repeat(state.rating) + '☆'.repeat(5 - state.rating);
+  }
+
+  // ====== CONSENT TOGGLE ======
+  document.getElementById('consent').addEventListener('change', e => {
+    document.getElementById('submitBtn').disabled = !e.target.checked;
+  });
+
+  // ====== SUBMIT ======
+  async function submitForm() {
+    if (!validateStep(3)) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet...';
+
+    // ===========================================
+    // HIER: API-Call ans Backend einbauen
+    // Beispiel mit fetch():
+    //
+    // await fetch('https://api.deine-domain.de/reviews', {
+    //   method: 'POST',
+    //   headers: {'Content-Type': 'application/json'},
+    //   body: JSON.stringify(state.data)
+    // });
+    //
+    // Für MVP/Test: Web3Forms, Formspree oder Make.com Webhook
+    // ===========================================
+
+    await new Promise(r => setTimeout(r, 800)); // Simuliere API-Call
+
+    // In Zwischenablage kopieren für Google-Review
+    try {
+      await navigator.clipboard.writeText(state.data.reviewText);
+    } catch (e) { /* clipboard nicht verfügbar */ }
+
+    goToStep(4);
+  }
+
+  function goToGoogle() {
+    window.open(GOOGLE_REVIEW_URL, '_blank');
+  }
+
+  // IBAN auto-format (Leerzeichen alle 4 Stellen)
+  document.getElementById('iban').addEventListener('input', e => {
+    let v = e.target.value.replace(/\s/g, '').toUpperCase();
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+</script>
+
+</body>
+</html>
